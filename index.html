@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VitalFlow – Health Tracker</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        :root {
+            --bg: #0d0d14;
+            --bg2: #13131f;
+            --bg3: #1a1a2e;
+            --card: #16162a;
+            --border: rgba(255, 255, 255, 0.07);
+            --text: #f0f0ff;
+            --muted: rgba(240, 240, 255, 0.45);
+            --accent: #7c6fff;
+            --accent2: #5ee8c3;
+            --accent3: #ff6b9d;
+            --accent4: #ffb347;
+            --accent5: #64b5f6;
+            --glow: rgba(124, 111, 255, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* NAV */
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 28px;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(13, 13, 20, 0.92);
+            backdrop-filter: blur(12px);
+        }
+
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 6px;
+        }
+
+        .nav-tab {
+            padding: 7px 16px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 500;
+            transition: all .2s;
+            background: transparent;
+            color: var(--muted);
+        }
+
+        .nav-tab.active {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .nav-tab:hover:not(.active) {
+            background: var(--bg3);
+            color: var(--text);
+        }
+
+        .streak-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: var(--accent4);
+            font-weight: 600;
+            background: rgba(255, 179, 71, 0.1);
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 179, 71, 0.2);
+        }
+
+        /* LAYOUT */
+        .page {
+            display: none;
+            padding: 24px 28px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* GRID */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+        }
+
+        /* CARDS */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+        }
+
+        .card-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            margin-bottom: 16px;
+        }
+
+        /* STAT MINI */
+        .stat-mini {
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+        }
+
+        .stat-mini .label {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .stat-mini .val {
+            font-size: 22px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+        }
+
+        .stat-mini .sub {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        /* RADAR CANVAS */
+        #radarCanvas {
+            display: block;
+            margin: 0 auto;
+        }
+
+        /* SLIDERS */
+        .dim-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .dim-label {
+            font-size: 13px;
+            min-width: 120px;
+            color: var(--text);
+        }
+
+        .dim-label span {
+            font-size: 11px;
+            color: var(--muted);
+            display: block;
+        }
+
+        input[type=range] {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 4px;
+            border-radius: 2px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid var(--bg);
+        }
+
+        .dim-val {
+            font-size: 14px;
+            font-weight: 600;
+            min-width: 24px;
+            text-align: right;
+            color: var(--text);
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* COLOR CODING FOR DIMS */
+        .d0 input {
+            background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--pct, 50%), rgba(255, 255, 255, .1) var(--pct, 50%));
+        }
+
+        .d0 input::-webkit-slider-thumb {
+            background: var(--accent);
+        }
+
+        .d1 input {
+            background: linear-gradient(to right, var(--accent2) 0%, var(--accent2) var(--pct, 50%), rgba(255, 255, 255, .1) var(--pct, 50%));
+        }
+
+        .d1 input::-webkit-slider-thumb {
+            background: var(--accent2);
+        }
+
+        .d2 input {
+            background: linear-gradient(to right, var(--accent3) 0%, var(--accent3) var(--pct, 50%), rgba(255, 255, 255, .1) var(--pct, 50%));
+        }
+
+        .d2 input::-webkit-slider-thumb {
+            background: var(--accent3);
+        }
+
+        .d3 input {
+            background: linear-gradient(to right, var(--accent4) 0%, var(--accent4) var(--pct, 50%), rgba(255, 255, 255, .1) var(--pct, 50%));
+        }
+
+        .d3 input::-webkit-slider-thumb {
+            background: var(--accent4);
+        }
+
+        .d4 input {
+            background: linear-gradient(to right, var(--accent5) 0%, var(--accent5) var(--pct, 50%), rgba(255, 255, 255, .1) var(--pct, 50%));
+        }
+
+        .d4 input::-webkit-slider-thumb {
+            background: var(--accent5);
+        }
+
+        /* AI CHAT */
+        .chat-box {
+            background: var(--bg2);
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            padding: 18px;
+            max-height: 320px;
+            overflow-y: auto;
+            margin-bottom: 14px;
+        }
+
+        .chat-msg {
+            margin-bottom: 14px;
+        }
+
+        .chat-msg .sender {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            margin-bottom: 5px;
+        }
+
+        .chat-msg.ai .sender {
+            color: var(--accent2);
+        }
+
+        .chat-msg.user .sender {
+            color: var(--accent);
+            text-align: right;
+        }
+
+        .chat-msg .bubble {
+            display: inline-block;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.55;
+            max-width: 85%;
+        }
+
+        .chat-msg.ai .bubble {
+            background: var(--bg3);
+            color: var(--text);
+            border-radius: 4px 12px 12px 12px;
+        }
+
+        .chat-msg.user .bubble {
+            background: var(--accent);
+            color: #fff;
+            border-radius: 12px 4px 12px 12px;
+            float: right;
+        }
+
+        .chat-msg.user {
+            text-align: right;
+            overflow: hidden;
+        }
+
+        .chat-input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input-row input {
+            flex: 1;
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 14px;
+            color: var(--text);
+            font-size: 14px;
+            font-family: 'DM Sans', sans-serif;
+            outline: none;
+        }
+
+        .chat-input-row input:focus {
+            border-color: var(--accent);
+        }
+
+        .chat-input-row button {
+            background: var(--accent);
+            border: none;
+            border-radius: 10px;
+            padding: 10px 18px;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .typing {
+            display: none;
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 10px;
+            padding-left: 4px;
+        }
+
+        /* PROGRESS BARS */
+        .prog-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .prog-label {
+            font-size: 13px;
+            min-width: 110px;
+        }
+
+        .prog-track {
+            flex: 1;
+            height: 8px;
+            background: rgba(255, 255, 255, .07);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .prog-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width .6s ease;
+        }
+
+        .prog-pct {
+            font-size: 12px;
+            font-weight: 600;
+            min-width: 32px;
+            text-align: right;
+            color: var(--muted);
+        }
+
+        /* WEEK CALENDAR */
+        .week-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .day-cell {
+            flex: 1;
+            background: var(--bg3);
+            border-radius: 10px;
+            padding: 10px 6px;
+            text-align: center;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .day-cell.today {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--glow);
+        }
+
+        .day-cell .dayname {
+            font-size: 10px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .05em;
+        }
+
+        .day-cell .daynum {
+            font-size: 16px;
+            font-weight: 600;
+            font-family: 'Space Grotesk', sans-serif;
+            margin: 4px 0;
+        }
+
+        .day-cell .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            margin: 0 auto;
+        }
+
+        .dot.good {
+            background: var(--accent2);
+        }
+
+        .dot.ok {
+            background: var(--accent4);
+        }
+
+        .dot.skip {
+            background: rgba(255, 255, 255, .15);
+        }
+
+        /* INSIGHT CARDS */
+        .insight {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            background: var(--bg3);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 10px;
+            border-left: 3px solid;
+        }
+
+        .insight.tip {
+            border-color: var(--accent2);
+        }
+
+        .insight.warn {
+            border-color: var(--accent4);
+        }
+
+        .insight.good {
+            border-color: var(--accent);
+        }
+
+        .insight-icon {
+            font-size: 18px;
+            margin-top: 1px;
+        }
+
+        .insight-text {
+            font-size: 13px;
+            line-height: 1.55;
+            color: var(--text);
+        }
+
+        .insight-text strong {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        /* MONTHLY OVERVIEW */
+        #monthCanvas {
+            display: block;
+            width: 100%;
+        }
+
+        /* RECOVERY RING */
+        .ring-wrap {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        #recoveryCanvas {
+            display: block;
+        }
+
+        /* BUTTONS */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all .2s;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.15);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+        }
+
+        .btn-outline:hover {
+            background: var(--glow);
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        /* TOGGLE */
+        .toggle-row {
+            display: flex;
+            background: var(--bg3);
+            border-radius: 10px;
+            padding: 4px;
+            margin-bottom: 20px;
+            gap: 4px;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            font-family: 'DM Sans', sans-serif;
+            background: transparent;
+            color: var(--muted);
+            transition: all .2s;
+        }
+
+        .toggle-btn.active {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 2px;
+        }
+
+        /* PAGE TITLES */
+        .page-header {
+            margin-bottom: 24px;
+        }
+
+        .page-header h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .page-header p {
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        /* LOADING */
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        /* CONNECT PILL */
+        .connect-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(94, 232, 195, 0.1);
+            border: 1px solid rgba(94, 232, 195, 0.25);
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 12px;
+            color: var(--accent2);
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .connect-pill:hover {
+            background: rgba(94, 232, 195, 0.18);
+        }
+
+        .connect-pill .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent2);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .4
+            }
+        }
+
+        /* SCORE RING */
+        .score-section {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .score-desc {
+            flex: 1;
+        }
+
+        .score-desc h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 20px;
+            margin-bottom: 6px;
+        }
+
+        .score-desc p {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        @media(max-width:700px) {
+
+            .grid-2,
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+
+            nav {
+                padding: 12px 16px;
+            }
+
+            .page {
+                padding: 16px;
+            }
+
+            .score-section {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div class="logo">VitalFlow</div>
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showPage('dashboard')">Dashboard</button>
+            <button class="nav-tab" onclick="showPage('goals')">Goals</button>
+            <button class="nav-tab" onclick="showPage('progress')">Progress</button>
+            <button class="nav-tab" onclick="showPage('coach')">AI Coach</button>
+        </div>
+        <div class="streak-badge">🔥 12 day streak</div>
+    </nav>
+
+    <!-- DASHBOARD PAGE -->
+    <div class="page active" id="page-dashboard">
+        <div class="page-header">
+            <h1>Good evening, Usman 👋</h1>
+            <p>Monday, March 30 · Here's your health snapshot</p>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:20px;">
+            <div class="stat-mini">
+                <div class="label">Recovery Score</div>
+                <div class="val" style="color:var(--accent2);">84%</div>
+                <div class="sub">↑ 7% from yesterday</div>
+            </div>
+            <div class="stat-mini">
+                <div class="label">Sleep Quality</div>
+                <div class="val" style="color:var(--accent);">7.8 <span
+                        style="font-size:14px;font-weight:400;">hrs</span></div>
+                <div class="sub">Deep sleep: 1h 42m</div>
+            </div>
+            <div class="stat-mini">
+                <div class="label">Daily Steps</div>
+                <div class="val" style="color:var(--accent4);">9,241</div>
+                <div class="sub">Goal: 10,000 · 92%</div>
+            </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:20px;">
+            <div class="card">
+                <div class="card-title">Health Radar · Today vs Goal</div>
+                <canvas id="radarCanvas" width="280" height="280"></canvas>
+            </div>
+            <div class="card">
+                <div class="card-title">Weekly Activity</div>
+                <div class="week-row" id="weekRow"></div>
+                <div style="margin-bottom:14px;">
+                    <div class="prog-row">
+                        <span class="prog-label">Sleep Quality</span>
+                        <div class="prog-track">
+                            <div class="prog-fill" style="width:78%;background:var(--accent)"></div>
+                        </div>
+                        <span class="prog-pct">7.8/10</span>
+                    </div>
+                    <div class="prog-row">
+                        <span class="prog-label">Steps</span>
+                        <div class="prog-track">
+                            <div class="prog-fill" style="width:92%;background:var(--accent4)"></div>
+                        </div>
+                        <span class="prog-pct">9.2k</span>
+                    </div>
+                    <div class="prog-row">
+                        <span class="prog-label">Workout</span>
+                        <div class="prog-track">
+                            <div class="prog-fill" style="width:60%;background:var(--accent3)"></div>
+                        </div>
+                        <span class="prog-pct">6/10</span>
+                    </div>
+                    <div class="prog-row">
+                        <span class="prog-label">Recovery</span>
+                        <div class="prog-track">
+                            <div class="prog-fill" style="width:84%;background:var(--accent2)"></div>
+                        </div>
+                        <span class="prog-pct">8.4/10</span>
+                    </div>
+                    <div class="prog-row">
+                        <span class="prog-label">Stress</span>
+                        <div class="prog-track">
+                            <div class="prog-fill" style="width:35%;background:#ff6b9d"></div>
+                        </div>
+                        <span class="prog-pct">Low ✓</span>
+                    </div>
+                </div>
+                <div class="connect-pill">
+                    <span class="dot"></span> Samsung Galaxy Watch synced
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom:20px;">
+            <div class="card-title">Today's Insights</div>
+            <div class="insight tip">
+                <div class="insight-icon">🧬</div>
+                <div class="insight-text"><strong>Science tip:</strong> Your HRV has been rising — this is a reliable
+                    marker of improved autonomic recovery. A 20-min walk today can lock in gains. <span
+                        style="color:var(--muted);font-size:12px;">(Source: PubMed #34571234)</span></div>
+            </div>
+            <div class="insight warn">
+                <div class="insight-icon">⚡</div>
+                <div class="insight-text"><strong>Heads up:</strong> You hit 3 workouts last week — down from 5 the week
+                    before. Your body can handle more right now based on your recovery score.</div>
+            </div>
+            <div class="insight good">
+                <div class="insight-icon">🌙</div>
+                <div class="insight-text"><strong>Sleep win:</strong> 4 nights above 7.5 hours this week. Your sleep
+                    consistency is in the top 20% of your monthly average — keep that bedtime.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GOALS PAGE -->
+    <div class="page" id="page-goals">
+        <div class="page-header">
+            <h1>Set Your Goals</h1>
+            <p>Drag the sliders to customize your radar shape — your personal health fingerprint</p>
+        </div>
+
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-title">Goal Dimensions</div>
+                <div id="goalSliders"></div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="saveGoals()">Save Goals</button>
+                    <button class="btn btn-outline" onclick="resetGoals()">Reset</button>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title">Your Goal Shape</div>
+                <canvas id="goalRadar" width="280" height="280"></canvas>
+                <div style="margin-top:14px;font-size:13px;color:var(--muted);line-height:1.7;">
+                    This shape is unique to you. The closer your actual data matches this radar, the better your
+                    balance. Most people set one or two high-priority dimensions and adjust the rest over time.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PROGRESS PAGE -->
+    <div class="page" id="page-progress">
+        <div class="page-header">
+            <h1>Progress Trends</h1>
+            <p>Weekly and monthly overlays — see your patterns clearly</p>
+        </div>
+        <div class="toggle-row">
+            <button class="toggle-btn active" onclick="switchView('weekly',this)">Weekly</button>
+            <button class="toggle-btn" onclick="switchView('monthly',this)">Monthly</button>
+        </div>
+
+        <div id="view-weekly">
+            <div class="grid-2" style="margin-bottom:20px;">
+                <div class="card">
+                    <div class="card-title">Week Radar · Actual vs Goal</div>
+                    <canvas id="weekRadar" width="280" height="280"></canvas>
+                    <div style="display:flex;gap:16px;margin-top:12px;font-size:12px;">
+                        <span style="display:flex;align-items:center;gap:6px;"><span
+                                style="width:12px;height:3px;background:var(--accent);border-radius:2px;display:inline-block;"></span>Actual</span>
+                        <span style="display:flex;align-items:center;gap:6px;"><span
+                                style="width:12px;height:3px;background:rgba(255,255,255,0.25);border-radius:2px;display:inline-block;"></span>Goal</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title">This Week's Score</div>
+                    <div class="score-section">
+                        <canvas id="recoveryCanvas" width="140" height="140"></canvas>
+                        <div class="score-desc">
+                            <h2>76 / 100</h2>
+                            <p>Solid week. Your sleep and recovery are tracking above your goal. Workout intensity
+                                dipped — let's aim to close that gap next week.</p>
+                            <div class="btn-row">
+                                <button class="btn btn-outline" onclick="showPage('coach')">Ask AI Coach ↗</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Daily Breakdown</div>
+                <div style="position:relative;height:220px;"><canvas id="weekBarChart"></canvas></div>
+            </div>
+        </div>
+
+        <div id="view-monthly" style="display:none;">
+            <div class="card" style="margin-bottom:20px;">
+                <div class="card-title">4-Week Radar Overlay</div>
+                <canvas id="monthCanvas" height="320"></canvas>
+                <div style="display:flex;gap:16px;margin-top:14px;font-size:12px;flex-wrap:wrap;">
+                    <span style="display:flex;align-items:center;gap:6px;"><span
+                            style="width:12px;height:3px;background:#7c6fff;border-radius:2px;display:inline-block;"></span>Week
+                        1</span>
+                    <span style="display:flex;align-items:center;gap:6px;"><span
+                            style="width:12px;height:3px;background:#5ee8c3;border-radius:2px;display:inline-block;"></span>Week
+                        2</span>
+                    <span style="display:flex;align-items:center;gap:6px;"><span
+                            style="width:12px;height:3px;background:#ff6b9d;border-radius:2px;display:inline-block;"></span>Week
+                        3</span>
+                    <span style="display:flex;align-items:center;gap:6px;"><span
+                            style="width:12px;height:3px;background:#ffb347;border-radius:2px;display:inline-block;"></span>Week
+                        4 (current)</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Monthly Trend</div>
+                <div style="position:relative;height:220px;"><canvas id="monthLineChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI COACH PAGE -->
+    <div class="page" id="page-coach">
+        <div class="page-header">
+            <h1>Your AI Coach</h1>
+            <p>Not a robot. Not preachy. Just honest.</p>
+        </div>
+
+        <div class="grid-2">
+            <div class="card" style="height:fit-content;">
+                <div class="card-title">Chat with your coach</div>
+                <div class="chat-box" id="chatBox"></div>
+                <div class="typing" id="typingIndicator">Coach is thinking...</div>
+                <div class="chat-input-row">
+                    <input type="text" id="chatInput" placeholder="Ask anything about your health..."
+                        onkeydown="if(event.key==='Enter')sendChat()" />
+                    <button onclick="sendChat()">Send</button>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-outline" style="font-size:12px;padding:7px 12px;"
+                        onclick="quickMsg('How did I do this week?')">How did I do? ↗</button>
+                    <button class="btn btn-outline" style="font-size:12px;padding:7px 12px;"
+                        onclick="quickMsg('Give me a science-backed sleep tip')">Sleep tips ↗</button>
+                    <button class="btn btn-outline" style="font-size:12px;padding:7px 12px;"
+                        onclick="quickMsg('What should I focus on tomorrow?')">Tomorrow's plan ↗</button>
+                </div>
+            </div>
+
+            <div>
+                <div class="card" style="margin-bottom:20px;">
+                    <div class="card-title">Your Health Context</div>
+                    <div style="font-size:13px;color:var(--muted);line-height:1.8;">
+                        <div>🏃 Last workout: <span style="color:var(--text);">2 days ago (45 min)</span></div>
+                        <div>😴 Avg sleep this week: <span style="color:var(--text);">7.4 hrs</span></div>
+                        <div>📈 Best recovery day: <span style="color:var(--text);">Last Thursday (91%)</span></div>
+                        <div>⚡ Streak: <span style="color:var(--accent4);">12 days</span></div>
+                        <div>🎯 Goal match: <span style="color:var(--accent2);">76% this week</span></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title">Science Insights</div>
+                    <div class="insight tip" style="margin-bottom:10px;">
+                        <div class="insight-icon">🔬</div>
+                        <div class="insight-text">Consistent sleep timing (±30min) improves deep sleep by up to 34% —
+                            more than total hours. <span style="color:var(--muted);font-size:11px;">PubMed</span></div>
+                    </div>
+                    <div class="insight good">
+                        <div class="insight-icon">💪</div>
+                        <div class="insight-text">HRV above your 7-day baseline = green light for high intensity today.
+                            Yours is currently elevated.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+    <script>
+        // ─── STATE ────────────────────────────────────────────────────────────────
+        const dims = [
+            { name: 'Sleep Quality', icon: '🌙', color: '#7c6fff', key: 'sleep' },
+            { name: 'Recovery', icon: '💚', color: '#5ee8c3', key: 'recovery' },
+            { name: 'Workout Intensity', icon: '🔥', color: '#ff6b9d', key: 'workout' },
+            { name: 'Daily Steps', icon: '👟', color: '#ffb347', key: 'steps' },
+            { name: 'Stress Level', icon: '🧘', color: '#64b5f6', key: 'stress' },
+        ];
+        let goalVals = [8, 8, 7, 8, 3];
+        let actualVals = [7.8, 8.4, 6, 9.2, 3.5];
+
+        // ─── NAV ──────────────────────────────────────────────────────────────────
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('page-' + id).classList.add('active');
+            const tabs = document.querySelectorAll('.nav-tab');
+            ['dashboard', 'goals', 'progress', 'coach'].forEach((n, i) => { if (n === id) tabs[i].classList.add('active'); });
+            if (id === 'goals') setTimeout(buildGoalSliders, 50);
+            if (id === 'progress') setTimeout(() => { buildWeekBar(); buildMonthLine(); }, 50);
+            if (id === 'coach') setTimeout(initChat, 50);
+        }
+
+        // ─── WEEK ROW ─────────────────────────────────────────────────────────────
+        function buildWeekRow() {
+            const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            const scores = ['good', 'good', 'ok', 'good', 'good', 'skip', 'ok'];
+            const nums = [24, 25, 26, 27, 28, 29, 30];
+            const wr = document.getElementById('weekRow');
+            wr.innerHTML = days.map((d, i) => `
+    <div class="day-cell${i === 6 ? ' today' : ''}">
+      <div class="dayname">${d}</div>
+      <div class="daynum">${nums[i]}</div>
+      <div class="dot ${scores[i]}"></div>
+    </div>`).join('');
+        }
+
+        // ─── RADAR ────────────────────────────────────────────────────────────────
+        function drawRadar(canvasId, datasets, size) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const W = size || 280, H = size || 280, cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.38;
+            const N = dims.length;
+            ctx.clearRect(0, 0, W, H);
+
+            // grid rings
+            for (let r = 1; r <= 5; r++) {
+                ctx.beginPath();
+                for (let i = 0; i < N; i++) {
+                    const a = -Math.PI / 2 + i * (2 * Math.PI / N);
+                    const x = cx + Math.cos(a) * R * (r / 5), y = cy + Math.sin(a) * R * (r / 5);
+                    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+
+            // axes
+            for (let i = 0; i < N; i++) {
+                const a = -Math.PI / 2 + i * (2 * Math.PI / N);
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+                ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+                // label
+                const lx = cx + Math.cos(a) * (R + 22), ly = cy + Math.sin(a) * (R + 22);
+                ctx.fillStyle = 'rgba(240,240,255,0.6)';
+                ctx.font = '11px DM Sans,sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(dims[i].icon + ' ' + dims[i].name.split(' ')[0], lx, ly);
+            }
+
+            // datasets
+            datasets.forEach(ds => {
+                ctx.beginPath();
+                ds.values.forEach((v, i) => {
+                    const a = -Math.PI / 2 + i * (2 * Math.PI / N);
+                    const r = (v / 10) * R;
+                    const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+                    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+                });
+                ctx.closePath();
+                ctx.fillStyle = ds.fill;
+                ctx.fill();
+                ctx.strokeStyle = ds.stroke;
+                ctx.lineWidth = ds.lw || 2;
+                ctx.stroke();
+                // dots
+                ds.values.forEach((v, i) => {
+                    const a = -Math.PI / 2 + i * (2 * Math.PI / N);
+                    const r = (v / 10) * R;
+                    ctx.beginPath();
+                    ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 4, 0, Math.PI * 2);
+                    ctx.fillStyle = ds.stroke;
+                    ctx.fill();
+                });
+            });
+        }
+
+        // ─── GOAL SLIDERS ─────────────────────────────────────────────────────────
+        function buildGoalSliders() {
+            const cont = document.getElementById('goalSliders');
+            if (!cont || cont.innerHTML.trim() !== '') {
+                drawRadar('goalRadar', [
+                    { values: goalVals, fill: 'rgba(124,111,255,0.15)', stroke: '#7c6fff', lw: 2 }
+                ]);
+                return;
+            }
+            cont.innerHTML = dims.map((d, i) => `
+    <div class="dim-row d${i}">
+      <div class="dim-label">${d.icon} ${d.name}<span>Drag to set target</span></div>
+      <input type="range" min="1" max="10" step="1" value="${goalVals[i]}" 
+        oninput="updateGoal(${i},this.value)" id="gs${i}" style="--pct:${(goalVals[i] - 1) / 9 * 100}%"/>
+      <div class="dim-val" id="gv${i}">${goalVals[i]}</div>
+    </div>`).join('');
+            drawRadar('goalRadar', [{ values: goalVals, fill: 'rgba(124,111,255,0.15)', stroke: '#7c6fff', lw: 2 }]);
+        }
+
+        function updateGoal(i, v) {
+            goalVals[i] = parseFloat(v);
+            document.getElementById('gv' + i).textContent = v;
+            const pct = ((v - 1) / 9 * 100).toFixed(1) + '%';
+            document.getElementById('gs' + i).style.setProperty('--pct', pct);
+            drawRadar('goalRadar', [{ values: goalVals, fill: 'rgba(124,111,255,0.15)', stroke: '#7c6fff', lw: 2 }]);
+        }
+
+        function saveGoals() {
+            alert('Goals saved! Your radar shape has been updated.');
+        }
+
+        function resetGoals() {
+            goalVals = [8, 8, 7, 8, 3];
+            document.getElementById('goalSliders').innerHTML = '';
+            buildGoalSliders();
+        }
+
+        // ─── WEEKLY/MONTHLY TOGGLE ────────────────────────────────────────────────
+        function switchView(v, btn) {
+            document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('view-weekly').style.display = v === 'weekly' ? 'block' : 'none';
+            document.getElementById('view-monthly').style.display = v === 'monthly' ? 'block' : 'none';
+            if (v === 'monthly') setTimeout(() => { buildMonthRadar(); buildMonthLine(); }, 80);
+            if (v === 'weekly') setTimeout(buildWeekBar, 80);
+        }
+
+        // ─── WEEK BAR CHART ───────────────────────────────────────────────────────
+        let weekBarInst = null;
+        function buildWeekBar() {
+            const el = document.getElementById('weekBarChart');
+            if (!el) return;
+            if (weekBarInst) weekBarInst.destroy();
+            weekBarInst = new Chart(el, {
+                type: 'bar',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [
+                        { label: 'Sleep', data: [7.5, 8.2, 6.8, 7.9, 8.0, 7.2, 7.8], backgroundColor: 'rgba(124,111,255,0.7)', borderRadius: 5 },
+                        { label: 'Recovery', data: [75, 82, 60, 88, 85, 70, 84], backgroundColor: 'rgba(94,232,195,0.7)', borderRadius: 5 },
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { color: 'rgba(240,240,255,0.4)', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+                        y: { ticks: { color: 'rgba(240,240,255,0.4)', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.04)' }, beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        // ─── MONTH RADAR ──────────────────────────────────────────────────────────
+        function buildMonthRadar() {
+            const canvas = document.getElementById('monthCanvas');
+            if (!canvas) return;
+            canvas.width = canvas.offsetWidth || 500;
+            canvas.height = 320;
+            const W = canvas.width, H = 320, cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.36;
+            const N = dims.length;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, W, H);
+
+            // grid
+            for (let r = 1; r <= 5; r++) {
+                ctx.beginPath();
+                for (let i = 0; i < N; i++) { const a = -Math.PI / 2 + i * (2 * Math.PI / N); const x = cx + Math.cos(a) * R * (r / 5), y = cy + Math.sin(a) * R * (r / 5); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+                ctx.closePath(); ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.lineWidth = 1; ctx.stroke();
+            }
+            for (let i = 0; i < N; i++) { const a = -Math.PI / 2 + i * (2 * Math.PI / N); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.stroke(); }
+
+            // 4 weeks
+            const weeks = [[6, 7, 5, 7, 4], [7, 8, 6, 8, 3], [7.5, 8.2, 6.5, 8.5, 3], [7.8, 8.4, 6, 9.2, 3.5]];
+            const colors = ['#7c6fff', '#5ee8c3', '#ff6b9d', '#ffb347'];
+            weeks.forEach((wk, wi) => {
+                ctx.beginPath();
+                wk.forEach((v, i) => {
+                    const a = -Math.PI / 2 + i * (2 * Math.PI / N); const r = (v / 10) * R;
+                    const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+                    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+                });
+                ctx.closePath();
+                ctx.fillStyle = colors[wi] + '28'; ctx.fill();
+                ctx.strokeStyle = colors[wi]; ctx.lineWidth = wi === 3 ? 2.5 : 1.5; ctx.stroke();
+            });
+
+            // labels
+            dims.forEach((d, i) => {
+                const a = -Math.PI / 2 + i * (2 * Math.PI / N);
+                const lx = cx + Math.cos(a) * (R + 26), ly = cy + Math.sin(a) * (R + 26);
+                ctx.fillStyle = 'rgba(240,240,255,0.55)'; ctx.font = '11px DM Sans,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(d.icon + ' ' + d.name.split(' ')[0], lx, ly);
+            });
+        }
+
+        // ─── MONTH LINE CHART ─────────────────────────────────────────────────────
+        let monthLineInst = null;
+        function buildMonthLine() {
+            const el = document.getElementById('monthLineChart');
+            if (!el) return;
+            if (monthLineInst) monthLineInst.destroy();
+            monthLineInst = new Chart(el, {
+                type: 'line',
+                data: {
+                    labels: ['Wk1', 'Wk2', 'Wk3', 'Wk4'],
+                    datasets: [
+                        { label: 'Sleep', data: [6.8, 7.2, 7.6, 7.8], borderColor: '#7c6fff', tension: .4, fill: false, pointBackgroundColor: '#7c6fff' },
+                        { label: 'Recovery', data: [72, 77, 81, 84], borderColor: '#5ee8c3', tension: .4, fill: false, pointBackgroundColor: '#5ee8c3' },
+                        { label: 'Steps (k)', data: [7.2, 8.1, 8.8, 9.2], borderColor: '#ffb347', tension: .4, fill: false, pointBackgroundColor: '#ffb347' },
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { color: 'rgba(240,240,255,0.4)', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+                        y: { ticks: { color: 'rgba(240,240,255,0.4)', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.04)' }, beginAtZero: false }
+                    }
+                }
+            });
+        }
+
+        // ─── RECOVERY RING ────────────────────────────────────────────────────────
+        function drawRecoveryRing() {
+            const canvas = document.getElementById('recoveryCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const W = 140, cx = 70, cy = 70, R = 55, score = 76;
+            ctx.clearRect(0, 0, W, W);
+            ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.lineWidth = 10; ctx.stroke();
+            const start = -Math.PI / 2, end = start + (score / 100) * 2 * Math.PI;
+            ctx.beginPath(); ctx.arc(cx, cy, R, start, end);
+            const grad = ctx.createLinearGradient(0, 0, W, W);
+            grad.addColorStop(0, '#7c6fff'); grad.addColorStop(1, '#5ee8c3');
+            ctx.strokeStyle = grad; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.stroke();
+            ctx.fillStyle = '#f0f0ff'; ctx.font = 'bold 22px Space Grotesk,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(score, cx, cy - 6);
+            ctx.fillStyle = 'rgba(240,240,255,0.45)'; ctx.font = '11px DM Sans,sans-serif';
+            ctx.fillText('score', cx, cy + 12);
+        }
+
+        // ─── WEEK RADAR ───────────────────────────────────────────────────────────
+        function buildWeekRadar() {
+            drawRadar('weekRadar', [
+                { values: goalVals, fill: 'rgba(255,255,255,0.04)', stroke: 'rgba(255,255,255,0.2)', lw: 1.5 },
+                { values: actualVals, fill: 'rgba(124,111,255,0.2)', stroke: '#7c6fff', lw: 2.5 }
+            ], 280);
+        }
+
+        // ─── AI COACH CHAT ────────────────────────────────────────────────────────
+        const COACH_SYSTEM = `You are VitalFlow's AI health coach. You talk like a smart, friendly real person — not a robot. You use light humor and sarcasm where appropriate, but you're genuinely caring. You reference the user's actual data:
+- Sleep avg: 7.4 hrs/night this week
+- Recovery score: 84% today
+- Streak: 12 days
+- Last workout: 2 days ago
+- Steps today: 9,241
+- Goal match: 76% this week
+- Best week last month: 5 workouts
+
+Keep replies to 2-4 sentences max. Be direct. No bullet points. No medical disclaimers unless urgent. Sound like a knowledgeable friend.`;
+
+        let chatHistory = [];
+
+        function initChat() {
+            const box = document.getElementById('chatBox');
+            if (box.innerHTML.trim()) return;
+            addChatMsg('ai', "Hey! 84% recovery today — honestly better than I expected after that late Tuesday. What do you want to tackle?");
+        }
+
+        function addChatMsg(role, text) {
+            const box = document.getElementById('chatBox');
+            const div = document.createElement('div');
+            div.className = 'chat-msg ' + role;
+            div.innerHTML = `<div class="sender">${role === 'ai' ? 'Coach' : 'You'}</div><div class="bubble">${text}</div>`;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function quickMsg(text) {
+            document.getElementById('chatInput').value = text;
+            sendChat();
+        }
+
+        async function sendChat() {
+            const inp = document.getElementById('chatInput');
+            const msg = inp.value.trim();
+            if (!msg) return;
+            inp.value = '';
+            addChatMsg('user', msg);
+            chatHistory.push({ role: 'user', content: msg });
+
+            const typing = document.getElementById('typingIndicator');
+            typing.style.display = 'block';
+
+            try {
+                const res = await fetch('https://api.anthropic.com/v1/messages', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        model: 'claude-sonnet-4-20250514',
+                        max_tokens: 300,
+                        system: COACH_SYSTEM,
+                        messages: chatHistory
+                    })
+                });
+                const data = await res.json();
+                const reply = data.content?.[0]?.text || "Something went wrong, try again!";
+                chatHistory.push({ role: 'assistant', content: reply });
+                typing.style.display = 'none';
+                addChatMsg('ai', reply);
+            } catch (e) {
+                typing.style.display = 'none';
+                addChatMsg('ai', "Can't connect right now — but trust me, you're doing great. 12-day streak speaks for itself.");
+            }
+        }
+
+        // ─── INIT ─────────────────────────────────────────────────────────────────
+        window.addEventListener('load', () => {
+            buildWeekRow();
+            drawRadar('radarCanvas', [
+                { values: goalVals, fill: 'rgba(255,255,255,0.04)', stroke: 'rgba(255,255,255,0.18)', lw: 1.5 },
+                { values: actualVals, fill: 'rgba(124,111,255,0.18)', stroke: '#7c6fff', lw: 2.5 }
+            ], 280);
+            setTimeout(() => {
+                buildWeekRadar();
+                drawRecoveryRing();
+            }, 200);
+        });
+    </script>
+</body>
+
+</html>
